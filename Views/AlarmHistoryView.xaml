@@ -1,0 +1,131 @@
+<UserControl x:Class="TempControl.Views.AlarmHistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:TempControl.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance vm:AlarmHistoryViewModel}"
+             Background="#F0F2F5">
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="White" CornerRadius="8" Padding="16,12" Margin="0,0,0,12"
+                BorderBrush="#DCE0E6" BorderThickness="1">
+            <TextBlock Text="Alarm History" FontSize="22" FontWeight="Bold" Foreground="#1A237E"/>
+        </Border>
+
+        <Border Grid.Row="1" Background="White" CornerRadius="8" Padding="10"
+                BorderBrush="#DCE0E6" BorderThickness="1">
+            <Grid>
+                <DataGrid ItemsSource="{Binding AlarmItems}" AutoGenerateColumns="False" HeadersVisibility="Column"
+                          IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False"
+                          GridLinesVisibility="Horizontal" RowHeaderWidth="0" AlternatingRowBackground="#F8FAFC"
+                          Background="White" BorderThickness="0" FontSize="17" RowHeight="52"
+                          ColumnHeaderHeight="48"
+                          ScrollViewer.VerticalScrollBarVisibility="Auto"
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <DataGrid.ColumnHeaderStyle>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="FontSize" Value="17"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter Property="Padding" Value="12,10"/>
+                            <Setter Property="Foreground" Value="#1A237E"/>
+                            <Setter Property="Background" Value="#F5F7FA"/>
+                        </Style>
+                    </DataGrid.ColumnHeaderStyle>
+                    <DataGrid.CellStyle>
+                        <Style TargetType="DataGridCell">
+                            <Setter Property="Padding" Value="12,8"/>
+                            <Setter Property="VerticalContentAlignment" Value="Center"/>
+                        </Style>
+                    </DataGrid.CellStyle>
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow">
+                            <Setter Property="MinHeight" Value="52"/>
+                            <Setter Property="Background" Value="White"/>
+                            <Setter Property="Foreground" Value="#222"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                    <Setter Property="Background" Value="#FDECEC"/>
+                                    <Setter Property="Foreground" Value="#B71C1C"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsAcknowledged}" Value="True">
+                                    <Setter Property="Opacity" Value="0.65"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.RowStyle>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Alarm Description" Binding="{Binding AlarmDescription}" Width="250"/>
+                        <DataGridTextColumn Header="Time On" Binding="{Binding TimeOnDisplay}" Width="180"/>
+                        <DataGridTextColumn Header="Duration" Binding="{Binding Duration}" Width="110"/>
+                        <DataGridTextColumn Header="Condition" Binding="{Binding Condition}" Width="100"/>
+                        <DataGridTemplateColumn Header="Ack" Width="auto" MinWidth="95">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="ACK"
+                                            Command="{Binding DataContext.AckAlarmCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"
+                                            Background="#1565C0"
+                                            Foreground="White"
+                                            FontWeight="SemiBold"
+                                            BorderThickness="0"
+                                            Padding="12,6"
+                                            Cursor="Hand">
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsAcknowledged}" Value="True">
+                                                        <Setter Property="IsEnabled" Value="False"/>
+                                                        <Setter Property="Background" Value="#A5A5A5"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <TextBlock Text="No alarms recorded yet"
+                           FontSize="18" Foreground="#999" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding AlarmItems.Count}" Value="0">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="2" Background="White" CornerRadius="8" Padding="14,12" Margin="0,12,0,0"
+                BorderBrush="#DCE0E6" BorderThickness="1">
+            <DockPanel>
+                <TextBlock Text="{Binding StatusMessage}" Foreground="#388E3C" FontSize="13"
+                           VerticalAlignment="Center" DockPanel.Dock="Left" Margin="0,0,16,0"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="ACK ALL" Command="{Binding AckAllCommand}" Background="#1565C0"
+                            Foreground="White" FontWeight="SemiBold" BorderThickness="0"
+                            Padding="18,10" Margin="0,0,12,0" Cursor="Hand"/>
+                    <Button Content="RESET ALL" Command="{Binding ResetAllCommand}" Background="#C62828"
+                            Foreground="White" FontWeight="SemiBold" BorderThickness="0"
+                            Padding="18,10" Cursor="Hand"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>
